@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ポケチャン ランクマ記録</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d93a2f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="ポケモンチャンピオンズのランクマッチ用の対戦記録・集計ツール。相手の見せ合いポケモン、選出、技、持ち物、努力値（能力ポイント）の観察を1戦ごとに記録し、相手ポケモン別の遭遇回数・勝率・よく見た技を集計する。公式の使用率順位を貼り付けて自分のデータと並べて見られる。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c2230;--sub:#667085;--bd:#dce0e8;--ac:#d93a2f;--acbg:#fde9e7;--ok:#16794c;--okbg:#e3f6ec;--ng:#b42318;--ngbg:#fde8e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d2230;--tx:#e8ebf2;--sub:#98a2b3;--bd:#323a4d;--ac:#ff7a70;--acbg:#3b2220;--ok:#5fd29a;--okbg:#17332a;--ng:#ff9a8f;--ngbg:#3b1f1d}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1d2230;--tx:#e8ebf2;--sub:#98a2b3;--bd:#323a4d;--ac:#ff7a70;--acbg:#3b2220;--ok:#5fd29a;--okbg:#17332a;--ng:#ff9a8f;--ngbg:#3b1f1d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 12px 110px}
+h1{font-size:1.25rem;margin:6px 0}
+h2{font-size:1rem;margin:0 0 8px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);z-index:5}
+.tab{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-size:.78rem;padding:8px 2px;border-radius:8px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ac);font-weight:700;background:var(--acbg)}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:999px;font:inherit;cursor:pointer;margin:0 6px 6px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;box-sizing:border-box}
+input[type=text],textarea{width:100%}
+textarea{min-height:110px}
+label{font-size:.85rem;color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.seg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 16px;font:inherit;cursor:pointer}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed="true"]{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:700}
+.opp{border-top:1px solid var(--bd);padding:8px 0}
+.opp .top{display:flex;gap:8px;align-items:center}
+.opp details{margin-top:6px}.opp summary{font-size:.85rem;color:var(--sub);cursor:pointer}
+.opp details input{margin-top:6px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.ghost{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.sum{display:flex;gap:10px;flex-wrap:wrap}
+.sum div{flex:1;min-width:110px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.sum b{font-size:1.4rem;display:block}
+.sub{color:var(--sub);font-size:.85rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;white-space:nowrap}
+.w{color:var(--ok);font-weight:700}.l{color:var(--ng);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:.95}
+.hid{display:none}.cf{display:flex;flex-direction:column;font-size:.78rem;color:var(--sub);flex:1;min-width:92px}.cf input,.cf select{width:100%}.cp{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cres{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:8px;white-space:pre-line}.pl{white-space:pre-line;min-width:170px}
+</style>
+</head>
+<body>
+<main>
+<h1>ポケチャン ランクマ記録</h1>
+<div class="sub">1戦ごとに記録して、相手ポケモン別に集計します。データはこの端末のブラウザに保存されます。</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<section id="p-dex">
+ <div class="card">
+  <div class="row"><input type="text" id="dq" list="names" placeholder="ポケモン名を入れる" style="flex:1;min-width:140px"><select id="df"><option value="">全形式</option><option>シングル</option><option>ダブル</option></select><button class="btn" id="dbtn">検索</button></div>
+  <div id="dexChips" style="margin-top:6px"></div>
+ </div>
+ <div id="dexOut"></div>
+ <input type="file" id="artF" accept="image/*" class="hid">
+</section>
+
+<section id="p-calc" class="hid">
+ <div class="card"><h2>攻撃側</h2><div class="sub">自分の攻撃を計算するなら自分、相手の攻撃を逆算するなら相手の側です。</div><div class="cp" id="cpA"></div></div>
+ <div class="card"><h2>受ける側</h2><div class="cp" id="cpB"></div></div>
+ <div class="card"><h2>ダメージ計算</h2><div class="cres" id="cOut"></div>
+  <div class="sub" style="margin-top:6px">レベル50・個体値31固定の一般的な式で計算しています。能力ポイントから実数値を出す部分は、ゲーム画面の数字と一致することを確認済みです。ダメージ部分の細かい端数の扱いは未検証なので、実際の数字とずれたら教えてください。</div></div>
+ <div class="card"><h2>逆算（相手の振りと持ち物の目安）</h2>
+  <div class="row"><select id="cMode"><option value="1">自分の攻撃 → 相手の耐久を推定</option><option value="2">相手の攻撃 → 相手の攻撃力と持ち物を推定</option></select></div>
+  <div class="cp" id="cpC"></div>
+  <div class="row"><button class="btn" id="cGo">逆算する</button></div>
+  <div class="cres hid" id="cInf"></div>
+ </div>
+</section>
+
+<section id="p-rec">
+ <div class="card" id="vidCard">
+  <h2>動画を見ながら入力</h2>
+  <div class="sub">撮った動画をここで開き、止めながら下の欄に入力できます。動画はこの端末の中だけで開かれ、アップロードされません。サイズの制限もありません。</div>
+  <div class="row"><input type="file" id="vf" accept="video/*"></div>
+  <video id="vv" controls playsinline class="hid" style="width:100%;max-height:50vh;background:#000;border-radius:8px"></video>
+  <div class="row hid" id="vc">
+   <button class="ghost" data-d="-5">−5秒</button><button class="ghost" data-d="-1">−1秒</button><button class="ghost" data-d="1">＋1秒</button><button class="ghost" data-d="5">＋5秒</button>
+   <select id="vr"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select>
+   <button class="btn" id="vshot">この場面を保存</button>
+  </div>
+  <div class="row" id="shots"></div>
+  <div class="sub" id="vmsg"></div>
+ </div>
+ <div class="card">
+  <div class="row"><div class="seg" id="fmt"></div>
+   <input type="text" id="season" placeholder="シーズン（例: M-5）" style="width:150px"></div>
+  <div class="row"><label>結果</label><div class="seg" id="res"></div></div>
+  <h2 style="margin-top:14px">相手のポケモン（見せ合い）</h2>
+  <div class="sub">名前を書き、選出されたものにチェック。技・持ち物・努力値の観察は「詳細」に。</div>
+  <div id="opps"></div>
+  <div class="row"><label>自分の選出</label><div id="pickBox" class="seg"></div></div><div class="row"><input type="text" id="mine" placeholder="自分の選出メモ（任意）"></div>
+  <div class="row"><input type="text" id="memo" placeholder="メモ（任意）"></div>
+  <div class="row"><button class="btn" id="saveBtn">この1戦を保存</button><button class="ghost" id="clearBtn">入力をクリア</button></div>
+ </div>
+</section>
+
+<section id="p-stat" class="hid">
+ <div class="card" id="sumBox"></div>
+ <div class="card">
+  <div class="row"><select id="sf"><option value="">全形式</option><option>シングル</option><option>ダブル</option></select>
+   <input type="text" id="sq" placeholder="ポケモン名で絞る" style="flex:1">
+   <select id="ss"><option value="seen">遭遇回数順</option><option value="rank">公式順位順</option><option value="wr">勝率が低い順</option></select></div>
+  <div class="tw" id="tbl"></div>
+  <div class="sub" style="margin-top:6px">勝率は「そのポケモンが相手にいた対戦」での自分の勝率。技の採用率は「そのポケモンの技が1つ以上見られた対戦」が分母です（技は全部は見えないので、実際より低めに出ます）。技の組み合わせは「技を2つ以上見られた回」だけが分母です。回数が少ないうちは参考程度に。</div>
+ </div>
+ <div class="card" id="mineBox"></div>
+ <div class="card" id="pairBox"></div>
+</section>
+
+<section id="p-pred" class="hid">
+ <div class="card">
+  <h2>見せ合い予測</h2>
+  <div class="sub">相手の見せ合い（最大6匹）を入れると、過去の記録から選出されやすさ・よく見た技・自分の勝率を出します。</div>
+  <div id="pins" style="margin-top:8px"></div>
+  <div class="row"><select id="pf"><option>シングル</option><option>ダブル</option></select><button class="btn" id="predBtn">計算する</button></div>
+  <div id="predOut"></div>
+ </div>
+</section>
+
+<section id="p-party" class="hid">
+ <div class="card">
+  <h2>自分のパーティ</h2>
+  <div class="sub">6匹ぶん入力すると、記録タブで選出をタップで選べて、「集計」に自分のポケモン別の勝率が出ます。入力は自動で保存されます。</div>
+  <div id="partyBox"></div>
+ </div>
+</section>
+
+<section id="p-base" class="hid">
+ <div class="card">
+  <h2>公式の使用率順位を取り込む</h2>
+  <div class="sub">ゲーム内や公式の使用率ランキングを、1行1匹で貼り付けてください（「1 ガブリアス」や「ガブリアス」だけでも可。数字がなければ上から順に順位をつけます）。</div>
+  <textarea id="baseTx" placeholder="1 ガブリアス&#10;2 ミミッキュ&#10;…"></textarea>
+  <div class="row"><select id="bf"><option>シングル</option><option>ダブル</option></select><button class="btn" id="baseBtn">取り込む</button><button class="ghost" id="baseClr">この形式の順位を消す</button></div>
+  <div class="sub" id="baseInfo"></div>
+ </div>
+</section>
+
+<section id="p-data" class="hid">
+ <div class="card">
+  <h2>バックアップ</h2>
+  <div class="row"><button class="btn" id="exp">データを書き出す（JSON）</button>
+   <button class="ghost" id="impBtn">読み込む</button><input type="file" id="impF" accept=".json,application/json" class="hid"></div>
+  <div class="sub" id="dmsg"></div>
+ </div>
+ <div class="card"><h2>最近の記録</h2><div id="recent"></div></div>
+</section>
+</main>
+<datalist id="names"></datalist>
+<div id="toast"></div>
+
+<script>
+const K="pcc_v1",FM=["シングル","ダブル"],RS=["勝ち","負け"],N=6;
+const $=id=>document.getElementById(id);
+let S=load(),fmt=FM[0],res="";
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+ s=s||{};return{matches:s.matches||[],base:s.base||{シングル:{},ダブル:{}},last:s.last||{},party:s.party||[],art:s.art||{}}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("この環境では保存できません")}}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+function td(t,cls){const c=document.createElement("td");c.textContent=t;if(cls)c.className=cls;return c}
+function seg(box,arr,get,set){box.innerHTML="";arr.forEach(v=>{const b=document.createElement("button");b.textContent=v;
+ b.setAttribute("aria-pressed",get()===v);b.onclick=()=>{set(v);[...box.children].forEach(c=>c.setAttribute("aria-pressed",c.textContent===get()))};box.appendChild(b)})}
+
+/* tabs */
+const TABS=[["dex","図鑑"],["stat","戦績"],["rec","記録"],["pred","予測"],["calc","計算"],["party","自分"],["more","設定"]],SECS=["dex","stat","rec","pred","calc","party","base","data"];
+function tab(id){const vis=id==="more"?["base","data"]:[id];SECS.forEach(k=>$("p-"+k).classList.toggle("hid",!vis.includes(k)));
+ [...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",TABS[i][0]===id));
+ if(id==="dex")renderDexHome();if(id==="rec")renderPick();if(id==="calc")cShow();if(id==="party")renderParty();if(id==="stat")renderStat();if(id==="more"){renderBase();renderRecent()}window.scrollTo(0,0)}
+TABS.forEach(([k,l])=>{const b=document.createElement("button");b.className="tab";b.textContent=l;b.setAttribute("role","tab");b.onclick=()=>tab(k);$("tabs").appendChild(b)});
+
+/* party */
+const APL=["H","A","B","C","D","S"],pick=new Set();
+function partyNames(){return S.party.map(p=>p&&p.n).filter(Boolean)}
+function renderPick(){const b=$("pickBox");b.innerHTML="";const ns=partyNames();
+ if(!ns.length){b.textContent="（「自分」タブでパーティを登録すると選べます）";b.className="sub";return}
+ b.className="seg";[...pick].forEach(n=>{if(!ns.includes(n))pick.delete(n)});
+ ns.forEach(n=>{const x=document.createElement("button");x.textContent=n;x.setAttribute("aria-pressed",pick.has(n));
+  x.onclick=()=>{pick.has(n)?pick.delete(n):pick.add(n);x.setAttribute("aria-pressed",pick.has(n))};b.appendChild(x)})}
+function renderParty(){const box=$("partyBox");box.innerHTML="";
+ for(let i=0;i<N;i++){const p=S.party[i]||{},d=document.createElement("div");d.className="opp";
+  const inp=(c,ph,v)=>{const x=document.createElement("input");x.type="text";x.className=c;x.placeholder=ph;x.value=v||"";x.style.marginBottom="6px";return x};
+  const top=document.createElement("div");top.className="top";
+  const nm=inp("pn","自分"+(i+1)+"：名前",p.n);top.appendChild(nm);d.appendChild(top);
+  const dt=document.createElement("details");if(p.n)dt.open=false;const sm=document.createElement("summary");sm.textContent="持ち物・特性・性格・技・能力ポイント";dt.appendChild(sm);
+  dt.append(inp("pi2","持ち物",p.it),inp("pa","特性",p.ab),inp("pna","性格",p.na),inp("pm","技（カンマ区切り）",(p.mv||[]).join("、")));
+  const ap=document.createElement("div");ap.className="row";
+  APL.forEach((l,k)=>{const lb=document.createElement("label");lb.textContent=l;const x=document.createElement("input");x.type="number";x.min=0;x.className="pap";x.style.width="58px";x.value=(p.ap&&p.ap[k]!=null)?p.ap[k]:"";lb.appendChild(x);ap.appendChild(lb)});
+  dt.appendChild(ap);dt.appendChild(inp("pme","メモ（実数値など）",p.memo));d.appendChild(dt);box.appendChild(d)}
+ box.onchange=()=>{S.party=[...box.querySelectorAll(".opp")].map(d=>({n:d.querySelector(".pn").value.trim(),it:d.querySelector(".pi2").value.trim(),ab:d.querySelector(".pa").value.trim(),na:d.querySelector(".pna").value.trim(),
+  mv:split(d.querySelector(".pm").value),ap:[...d.querySelectorAll(".pap")].map(x=>x.value===""?null:+x.value),memo:d.querySelector(".pme").value.trim()}));save();renderPick();toast("保存しました")}}
+renderPick();
+
+/* record */
+seg($("fmt"),FM,()=>fmt,v=>fmt=v);
+seg($("res"),RS,()=>res,v=>res=v);
+$("season").value=S.last.season||"";
+function names(){const s=new Set();FM.forEach(f=>Object.keys(S.base[f]||{}).forEach(n=>s.add(n)));
+ S.matches.forEach(m=>m.opp.forEach(o=>s.add(o.n)));$("names").innerHTML="";
+ [...s].forEach(n=>{const o=document.createElement("option");o.value=n;$("names").appendChild(o)})}
+function buildOpps(){const box=$("opps");box.innerHTML="";
+ for(let i=0;i<N;i++){const d=document.createElement("div");d.className="opp";
+  d.innerHTML='<div class="top"><input type="text" class="on" list="names" placeholder="相手'+(i+1)+'"><label style="white-space:nowrap"><input type="checkbox" class="os"> 選出</label></div><details><summary>詳細（技・持ち物・努力値）</summary><input type="text" class="omv" placeholder="見た技（読点か、カンマ区切り）"><input type="text" class="oit" placeholder="持ち物・特性"><input type="text" class="oev" placeholder="努力値・能力ポイントの観察（例: 素早さ振り）"></details>';
+  box.appendChild(d)}}
+buildOpps();names();
+const split=s=>s.split(/[,、，\s]+/).map(x=>x.trim()).filter(Boolean);
+$("saveBtn").onclick=()=>{
+ if(!res){toast("結果（勝ち／負け）を選んでください");return}
+ const opp=[...document.querySelectorAll("#opps .opp")].map(d=>({n:d.querySelector(".on").value.trim(),sel:d.querySelector(".os").checked,
+  mv:split(d.querySelector(".omv").value),it:d.querySelector(".oit").value.trim(),ev:d.querySelector(".oev").value.trim()})).filter(o=>o.n);
+ if(!opp.length){toast("相手のポケモンを1匹以上入れてください");return}
+ S.matches.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),fmt,season:$("season").value.trim(),res,opp,mine:$("mine").value.trim(),pick:[...pick],memo:$("memo").value.trim()});
+ S.last.season=$("season").value.trim();save();names();clearForm();toast("保存しました（"+S.matches.length+"戦目）")};
+function clearForm(){pick.clear();renderPick();res="";seg($("res"),RS,()=>res,v=>res=v);buildOpps();$("mine").value="";$("memo").value=""}
+$("clearBtn").onclick=clearForm;
+
+/* stats */
+function agg(f){
+ const ms=S.matches.filter(m=>!f||m.fmt===f),map={};
+ ms.forEach(m=>{const win=m.res==="勝ち";const seen=new Set();
+  m.opp.forEach(o=>{const e=map[o.n]=map[o.n]||{n:o.n,seen:0,selN:0,w:0,mv:{},it:{},ev:[],cb:{},cbN:0,pr:{},mvN:0};
+   if(!seen.has(o.n)){seen.add(o.n);e.seen++;if(win)e.w++}
+   if(o.sel)e.selN++;if(o.mv.length)e.mvN++;
+   {const u=[...new Set(o.mv)].sort();if(u.length>=2){e.cbN++;const k=u.join("＋");e.cb[k]=(e.cb[k]||0)+1;
+    for(let a=0;a<u.length;a++)for(let b=a+1;b<u.length;b++){const q=u[a]+"＋"+u[b];e.pr[q]=(e.pr[q]||0)+1}}}o.mv.forEach(x=>e.mv[x]=(e.mv[x]||0)+1);
+   if(o.it)e.it[o.it]=(e.it[o.it]||0)+1;if(o.ev)e.ev.push(o.ev)})});
+ return{ms,list:Object.values(map)}}
+const topN=(o,k)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([x,c])=>x+"×"+c).join("、");
+const topP=(o,k,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([x,c])=>x+" "+Math.min(100,Math.round(c/n*100))+"%").join("、");
+function wilson(w,n){const z=1.96,p=w/n,d=1+z*z/n,c=p+z*z/(2*n),a=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[Math.max(0,(c-a)/d),Math.min(1,(c+a)/d)]}
+function buildPred(){const b=$("pins");b.innerHTML="";for(let i=0;i<N;i++){const x=document.createElement("input");x.type="text";x.className="pi";x.setAttribute("list","names");x.placeholder="相手"+(i+1);x.style.marginBottom="6px";b.appendChild(x)}}
+buildPred();
+$("predBtn").onclick=()=>{
+ const ns=[...document.querySelectorAll(".pi")].map(x=>x.value.trim()).filter(Boolean),out=$("predOut");out.innerHTML="";
+ if(!ns.length){toast("相手のポケモンを入れてください");return}
+ const f=$("pf").value,{ms,list}=agg(f),mp={};list.forEach(e=>mp[e.n]=e);
+ const rows=ns.map(n=>{const e=mp[n];return e?{n,e,seen:e.seen,sp:(e.selN+1)/(e.seen+2)}:{n,seen:0,sp:null}});
+ rows.sort((a,b)=>(b.sp===null?-1:b.sp)-(a.sp===null?-1:a.sp));
+ const t=document.createElement("table"),h=document.createElement("tr");
+ ["ポケモン","選出されやすさ","自分の勝率（95%の幅）","よく見た技","データ数"].forEach(x=>{const c=document.createElement("th");c.textContent=x;h.appendChild(c)});t.appendChild(h);
+ rows.forEach((r,i)=>{const tr=document.createElement("tr");
+  if(!r.e){tr.append(td(r.n),td("記録なし"),td("-"),td("-"),td("0"));}
+  else{const e=r.e,[lo,hi]=wilson(e.w,e.seen);
+   tr.append(td((i<3?"★ ":"")+r.n),td(Math.round(r.sp*100)+"%（"+e.selN+"/"+e.seen+"）"),
+    td(Math.round(e.w/e.seen*100)+"%（"+Math.round(lo*100)+"〜"+Math.round(hi*100)+"%）"),td(topP(e.mv,4,e.mvN||e.seen)||"-"),td(e.seen+(e.seen<5?"（少ない）":"")))}
+  t.appendChild(tr)});
+ const w=document.createElement("div");w.className="tw";w.appendChild(t);out.appendChild(w);
+ const sim=ms.filter(m=>m.opp.filter(o=>ns.includes(o.n)).length>=3),sw=sim.filter(m=>m.res==="勝ち").length;
+ const note=document.createElement("div");note.className="sub";note.style.marginTop="8px";
+ note.textContent="選出されやすさ＝(選出された回数+1)÷(遭遇回数+2)。★は上位3匹。"+(sim.length?"この中の3匹以上が出た過去の対戦: "+sim.length+"戦"+sw+"勝。":"3匹以上が重なる過去の対戦はまだありません。")+" データが少ないうちは幅が広く、目安程度です。";
+ out.appendChild(note)};
+function comboTxt(e){if(!e.cbN)return"-";
+ const f=(o,k)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([x,c])=>x+" "+Math.round(c/e.cbN*100)+"%（"+c+"/"+e.cbN+"）").join("\n");
+ return"【型】\n"+f(e.cb,2)+"\n【2技の組】\n"+f(e.pr,3)}
+function mkTable(heads,rows){const t=document.createElement("table"),r0=document.createElement("tr");
+ heads.forEach(x=>{const c=document.createElement("th");c.textContent=x;r0.appendChild(c)});t.appendChild(r0);
+ rows.forEach(r=>{const tr=document.createElement("tr");r.forEach(v=>tr.appendChild(td(v)));t.appendChild(tr)});
+ const bx=document.createElement("div");bx.className="tw";bx.appendChild(t);return bx}
+function renderPairs(ms,q){const pb=$("pairBox");pb.innerHTML="";
+ const ttl=document.createElement("h2");ttl.textContent="相手の組み合わせ別の集計";pb.appendChild(ttl);
+ const pm={},sm2={};let selMatches=0;
+ ms.forEach(m=>{const win=m.res==="勝ち",names=[...new Set(m.opp.map(o=>o.n))].sort(),sel=new Set(m.opp.filter(o=>o.sel).map(o=>o.n));
+  for(let a=0;a<names.length;a++)for(let b=a+1;b<names.length;b++){const k=names[a]+"＋"+names[b],e=pm[k]=pm[k]||{k,n:0,both:0,one:0,none:0,w:0};
+   e.n++;const c=(sel.has(names[a])?1:0)+(sel.has(names[b])?1:0);if(c===2)e.both++;else if(c===1)e.one++;else e.none++;if(win)e.w++}
+  if(sel.size>=2){selMatches++;const k=[...sel].sort().join("＋"),e=sm2[k]=sm2[k]||{k,n:0,w:0};e.n++;if(win)e.w++}});
+ const pct=(a,b)=>Math.round(a/b*100)+"%（"+a+"/"+b+"）";
+ const P=Object.values(pm).filter(e=>!q||e.k.includes(q)).sort((a,b)=>b.n-a.n).slice(0,15);
+ const h1=document.createElement("div");h1.className="sub";h1.style.margin="6px 0";h1.textContent="同時に見せ合いにいた2匹の組み合わせ（多い順・上位15）";pb.appendChild(h1);
+ if(!P.length){const x=document.createElement("div");x.className="sub";x.textContent="まだ記録がありません。";pb.appendChild(x)}
+ else pb.appendChild(mkTable(["組み合わせ","回数","2匹とも選出","片方だけ選出","どちらも非選出","自分の勝率"],P.map(e=>[e.k,e.n,pct(e.both,e.n),pct(e.one,e.n),pct(e.none,e.n),pct(e.w,e.n)])));
+ const S2=Object.values(sm2).filter(e=>!q||e.k.includes(q)).sort((a,b)=>b.n-a.n).slice(0,10);
+ const h2=document.createElement("div");h2.className="sub";h2.style.margin="14px 0 6px";h2.textContent="相手が選出してきた組み合わせ（選出が2匹以上記録された"+selMatches+"戦が分母・上位10）";pb.appendChild(h2);
+ if(!S2.length){const x=document.createElement("div");x.className="sub";x.textContent="選出にチェックを入れた記録が増えると出ます。";pb.appendChild(x)}
+ else pb.appendChild(mkTable(["選出の組み合わせ","回数・割合","自分の勝率"],S2.map(e=>[e.k,pct(e.n,selMatches),pct(e.w,e.n)])))}
+function renderStat(){
+ const f=$("sf").value,{ms,list}=agg(f),w=ms.filter(m=>m.res==="勝ち").length;
+ $("sumBox").innerHTML="";const sm=document.createElement("div");sm.className="sum";
+ [["対戦数",ms.length],["勝ち",w],["勝率",ms.length?Math.round(w/ms.length*100)+"%":"-"]].forEach(([k,v])=>{const d=document.createElement("div");const b=document.createElement("b");b.textContent=v;d.append(b,k);sm.appendChild(d)});
+ $("sumBox").appendChild(sm);
+ const base=f?(S.base[f]||{}):Object.assign({},S.base.ダブル,S.base.シングル);
+ const q=$("sq").value.trim();let L=list.filter(e=>!q||e.n.includes(q));
+ L.forEach(e=>e.rank=base[e.n]||null);
+ const so=$("ss").value;
+ L.sort((a,b)=>so==="rank"?(a.rank||999)-(b.rank||999):so==="wr"?(a.w/a.seen-b.w/b.seen)||b.seen-a.seen:b.seen-a.seen);
+ const t=document.createElement("table"),h=document.createElement("tr");
+ ["ポケモン","公式順位","遭遇","選出率","勝率","技の採用率","技の組み合わせ","持ち物・特性","努力値メモ"].forEach(x=>{const c=document.createElement("th");c.textContent=x;h.appendChild(c)});t.appendChild(h);
+ L.forEach(e=>{const r=document.createElement("tr");
+  r.append(td(e.n),td(e.rank?e.rank+"位":"-"),td(e.seen),td(Math.round(e.selN/e.seen*100)+"%（"+e.selN+"/"+e.seen+"）"),td(Math.round(e.w/e.seen*100)+"%（"+e.w+"/"+e.seen+"）",e.w/e.seen>=.5?"w":"l"),td(topP(e.mv,5,e.mvN||e.seen)||"-"),td(comboTxt(e),"pl"),td(topN(e.it,2)||"-"),td(e.ev.slice(-2).join(" / ")||"-"));t.appendChild(r)});
+ $("tbl").innerHTML="";if(!L.length){$("tbl").textContent="まだ記録がありません。「記録」タブから1戦ずつ入れてみてください。"}else $("tbl").appendChild(t);
+ renderPairs(ms,q);const mb=$("mineBox");mb.innerHTML="";const h2=document.createElement("h2");h2.textContent="自分のポケモン別（選出した対戦の勝率）";mb.appendChild(h2);
+ const mm={};ms.forEach(m=>(m.pick||[]).forEach(n=>{const e=mm[n]=mm[n]||{n,c:0,w:0};e.c++;if(m.res==="勝ち")e.w++}));
+ const ML=Object.values(mm).sort((a,b)=>b.c-a.c);
+ if(!ML.length){const x=document.createElement("div");x.className="sub";x.textContent="「自分」タブでパーティを登録し、記録のときに選出をタップすると、ここに出ます。";mb.appendChild(x);return}
+ const t2=document.createElement("table"),h2r=document.createElement("tr");["ポケモン","選出回数","勝率（95%の幅）"].forEach(x=>{const c=document.createElement("th");c.textContent=x;h2r.appendChild(c)});t2.appendChild(h2r);
+ ML.forEach(e=>{const[lo,hi]=wilson(e.w,e.c),r=document.createElement("tr");r.append(td(e.n),td(e.c),td(Math.round(e.w/e.c*100)+"%（"+Math.round(lo*100)+"〜"+Math.round(hi*100)+"%）"));t2.appendChild(r)});
+ const tw2=document.createElement("div");tw2.className="tw";tw2.appendChild(t2);mb.appendChild(tw2)}
+["sf","sq","ss"].forEach(i=>$(i).oninput=renderStat);
+
+/* base */
+function renderBase(){$("baseInfo").textContent=FM.map(f=>f+": "+Object.keys(S.base[f]||{}).length+"匹").join("　")}
+$("baseBtn").onclick=()=>{const f=$("bf").value,lines=$("baseTx").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(!lines.length){toast("貼り付けが空です");return}
+ const o={};let i=0;lines.forEach(l=>{i++;const m=l.match(/^(\d+)\s*[位.．、:：)]?\s*(.+)$/);
+  const name=(m?m[2]:l).trim();if(name)o[name]=m?+m[1]:i});
+ S.base[f]=o;save();names();renderBase();$("baseTx").value="";toast(f+"の順位を"+Object.keys(o).length+"匹取り込みました")};
+$("baseClr").onclick=()=>{S.base[$("bf").value]={};save();renderBase()};
+
+/* data */
+function renderRecent(){const b=$("recent");b.innerHTML="";
+ if(!S.matches.length){b.textContent="記録はまだありません。";return}
+ S.matches.slice(-20).reverse().forEach(m=>{const r=document.createElement("div");r.className="row";
+  const s=document.createElement("span");const d=new Date(m.ts);
+  s.textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+m.fmt+(m.season?"・"+m.season:"")+"　"+m.res+"　vs "+m.opp.map(o=>o.n).join("、");
+  const x=document.createElement("button");x.className="ghost";x.textContent="削除";
+  x.onclick=()=>{if(x.dataset.s){S.matches=S.matches.filter(y=>y.id!==m.id);save();renderRecent()}else{x.dataset.s=1;x.textContent="もう一度押すと削除"}};
+  r.append(s,x);b.appendChild(r)})}
+$("exp").onclick=async()=>{const txt=JSON.stringify(S,null,1);let d=null;
+ try{if(typeof claude!=="undefined")d=await claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:"pokechan-ranked-log.json",data:txt});$("dmsg").textContent="書き出しました。"}catch(e){$("dmsg").textContent=e&&e.code==="declined"?"キャンセルしました。":"書き出せませんでした。"}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="pokechan-ranked-log.json";document.body.appendChild(a);a.click();a.remove();$("dmsg").textContent="書き出しました。"};
+$("impBtn").onclick=()=>$("impF").click();
+$("impF").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result);const ids=new Set(S.matches.map(m=>m.id));let n=0;
+  (j.matches||[]).forEach(m=>{if(m&&m.id&&!ids.has(m.id)&&Array.isArray(m.opp)){S.matches.push(m);n++}});
+  FM.forEach(k=>{if(j.base&&j.base[k])S.base[k]=Object.assign({},S.base[k],j.base[k])});
+  if(j.art)Object.assign(S.art,j.art);S.matches.sort((a,b)=>a.ts-b.ts);save();names();renderRecent();$("dmsg").textContent=n+"戦ぶんを追加しました。"}
+  catch(x){$("dmsg").textContent="読み込めませんでした。書き出したJSONファイルを選んでください。"}};r.readAsText(f);e.target.value=""};
+/* dex */
+let artTarget="";
+function barRow(label,p,sub){const r=document.createElement("div");r.style.margin="6px 0";const l=document.createElement("div");l.style.fontSize=".85rem";
+ l.textContent=label+"　"+Math.min(100,Math.round(p*100))+"%"+(sub?"（"+sub+"）":"");
+ const b=document.createElement("div");b.style.cssText="height:8px;background:var(--bd);border-radius:4px;margin-top:3px";
+ const f=document.createElement("div");f.style.cssText="height:8px;border-radius:4px;background:var(--ac);width:"+Math.min(100,p*100)+"%";b.appendChild(f);r.append(l,b);return r}
+function dexBox(t){const c=document.createElement("div");c.className="card";c.style.margin="10px 0";const h=document.createElement("div");h.style.cssText="font-weight:700;margin-bottom:6px";h.textContent=t;c.appendChild(h);return c}
+function renderDexHome(){const {list}=agg($("df").value),box=$("dexChips");box.innerHTML="";
+ list.sort((a,b)=>b.seen-a.seen).slice(0,10).forEach(e=>{const b=document.createElement("button");b.className="chip";b.textContent=e.n;b.onclick=()=>{$("dq").value=e.n;showDex(e.n)};box.appendChild(b)});
+ if(!list.length)box.textContent="記録が増えると、よく当たる相手がここに並びます。";
+ if($("dq").value.trim())showDex($("dq").value.trim())}
+function showDex(name){const f=$("df").value,{ms,list}=agg(f),e=list.find(x=>x.n===name),out=$("dexOut");out.innerHTML="";
+ const head=document.createElement("div");head.className="card";head.style.cssText="display:flex;gap:14px;align-items:center";
+ const art=document.createElement("button");art.style.cssText="width:96px;height:96px;border-radius:12px;border:1px solid var(--bd);background:var(--acbg);color:var(--sub);font:inherit;font-size:.75rem;padding:0;overflow:hidden;cursor:pointer;flex:none";
+ if(S.art[name]){const im=document.createElement("img");im.src=S.art[name];im.alt=name;im.style.cssText="width:100%;height:100%;object-fit:contain";art.appendChild(im)}else art.textContent="立ち絵（タップで選ぶ）";
+ art.onclick=()=>{artTarget=name;$("artF").click()};
+ const info=document.createElement("div"),nm=document.createElement("div");nm.style.cssText="font-size:1.3rem;font-weight:700";nm.textContent=name;
+ const rk=[];FM.forEach(k=>{if(S.base[k]&&S.base[k][name])rk.push(k+" "+S.base[k][name]+"位")});
+ const s2=document.createElement("div");s2.className="sub";s2.textContent=rk.length?"公式順位："+rk.join("／"):"公式順位：未取り込み";
+ const s3=document.createElement("div");s3.className="sub";s3.textContent=e?"遭遇 "+e.seen+"回　選出 "+e.selN+"回":"記録なし";
+ info.append(nm,s2,s3);head.append(art,info);out.appendChild(head);if(!e)return;
+ const row=document.createElement("div");row.style.display="flex";row.style.gap="10px";const wr=wilson(e.w,e.seen);
+ [["選出されやすさ",Math.round((e.selN+1)/(e.seen+2)*100)+"%","選出 "+e.selN+"/"+e.seen],["自分の勝率",Math.round(e.w/e.seen*100)+"%","95%の幅 "+Math.round(wr[0]*100)+"〜"+Math.round(wr[1]*100)+"%"]].forEach(([k,v,sb])=>{
+  const d=document.createElement("div");d.className="card";d.style.cssText="flex:1;margin:10px 0";const a=document.createElement("div");a.className="sub";a.textContent=k;
+  const b=document.createElement("div");b.style.cssText="font-size:1.7rem;font-weight:700";b.textContent=v;const c=document.createElement("div");c.className="sub";c.textContent=sb;d.append(a,b,c);row.appendChild(d)});
+ out.appendChild(row);
+ const mb=dexBox("技の採用率（技が見られた"+e.mvN+"戦のうち）"),mvs=Object.entries(e.mv).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ if(!mvs.length)mb.appendChild(document.createTextNode("まだ技の記録がありません。"));
+ mvs.forEach(([k,c])=>mb.appendChild(barRow(k,c/e.mvN,c+"/"+e.mvN)));out.appendChild(mb);
+ if(e.cbN){const cb=dexBox("技の組み合わせ（技が2つ以上見られた"+e.cbN+"戦のうち）");
+  Object.entries(e.cb).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([k,c])=>cb.appendChild(barRow(k,c/e.cbN,c+"/"+e.cbN)));out.appendChild(cb)}
+ const ib=dexBox("持ち物・特性・努力値メモ"),its=Object.entries(e.it).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,c])=>k+"×"+c).join("、");
+ const p1=document.createElement("div");p1.style.fontSize=".9rem";p1.textContent="持ち物・特性："+(its||"記録なし");
+ const p2=document.createElement("div");p2.style.cssText="font-size:.9rem;margin-top:4px";p2.textContent="努力値メモ："+(e.ev.slice(-4).join(" / ")||"記録なし");ib.append(p1,p2);out.appendChild(ib);
+ const co={};let ns2=0;ms.forEach(m=>{const u=[...new Set(m.opp.map(o=>o.n))];if(u.includes(name)){ns2++;u.forEach(x=>{if(x!==name)co[x]=(co[x]||0)+1})}});
+ const pb2=dexBox("一緒に見せ合いに出やすいポケモン");Object.entries(co).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([k,c])=>pb2.appendChild(barRow(k,c/ns2,c+"/"+ns2)));
+ if(!Object.keys(co).length)pb2.appendChild(document.createTextNode("記録なし"));out.appendChild(pb2)}
+$("dbtn").onclick=()=>{const n=$("dq").value.trim();if(n)showDex(n)};
+$("dq").onkeydown=e=>{if(e.key==="Enter"){const n=$("dq").value.trim();if(n)showDex(n)}};
+$("df").onchange=renderDexHome;
+$("artF").onchange=e=>{const f=e.target.files[0];if(!f||!artTarget)return;const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,192/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.art[artTarget]=c.toDataURL("image/png");URL.revokeObjectURL(url);save();showDex(artTarget)};
+ im.onerror=()=>toast("画像を開けませんでした");im.src=url;e.target.value=""};
+
+/* calc */
+const cv=id=>+$(id).value||0;
+const cStat=(b,sp,nat,hp)=>{const v=Math.floor((2*b+31+2*sp)/2);return hp?v+60:Math.floor((v+5)*nat)};
+const cRk=r=>r>=0?(2+r)/2:2/(2-r);
+const cRound=x=>{const f=Math.floor(x);return x-f>0.5?f+1:f};
+function cDmgs(A,D,P,m){let base=Math.floor(Math.floor(22*P*A/D)/50)+2;if(m.crit)base=cRound(base*1.5);const L=[];
+ for(let r=85;r<=100;r++){let d=Math.floor(base*r/100);if(m.stab)d=cRound(d*1.5);d=Math.floor(d*m.eff);d=cRound(d*m.oth);L.push(m.eff===0?0:Math.max(1,d))}return L}
+const cF=(id,lb,v,ex)=>'<label class="cf">'+lb+'<input type="number" id="'+id+'" value="'+v+'" '+(ex||"")+'></label>';
+const cS=(id,lb,o,v)=>'<label class="cf">'+lb+'<select id="'+id+'">'+o.map(([k,t])=>'<option value="'+k+'"'+(k==v?" selected":"")+'>'+t+"</option>").join("")+"</select></label>";
+const cNat=[[1.1,"性格↑"],[1,"性格－"],[0.9,"性格↓"]],cEff=[[0,"無効×0"],[0.25,"×0.25"],[0.5,"×0.5"],[1,"等倍×1"],[2,"×2"],[4,"×4"]];
+function cBuild(){
+ $("cpA").innerHTML=cF("a_b","攻撃（特攻）の種族値",100,'min="1"')+cF("a_sp","能力P（0〜32）",32,'min="0" max="32"')+cS("a_nat","性格",cNat,1)+cF("a_rk","ランク",0,'min="-6" max="6"')+cF("a_pw","技の威力",80,'min="1"')+cS("a_eff","タイプ相性",cEff,1)+cF("a_oth","その他の補正倍率",1,'step="0.01"')+'<label class="cf">タイプ一致<input type="checkbox" id="a_stab" style="width:auto"></label><label class="cf">急所<input type="checkbox" id="a_crit" style="width:auto"></label>';
+ $("cpB").innerHTML=cF("b_hpb","HPの種族値",100,'min="1"')+cF("b_hsp","HPの能力P",32,'min="0" max="32"')+cF("b_db","防御（特防）の種族値",100,'min="1"')+cF("b_dsp","防御の能力P",32,'min="0" max="32"')+cS("b_nat","性格",cNat,1)+cF("b_rk","ランク",0,'min="-6" max="6"')+cF("b_oth","防御の補正倍率（チョッキ等）",1,'step="0.01"');
+ $("cpC").innerHTML=cF("c_lo","減った体力 から（%）",0,'min="0" max="100"')+cF("c_hi","減った体力 まで（%）",0,'min="0" max="100"')+cF("c_dm","受けたダメージ（実数）",0,'min="0"');
+ ["cpA","cpB"].forEach(i=>{$(i).oninput=cShow;$(i).onchange=cShow})}
+function cMods(){return{stab:$("a_stab").checked,crit:$("a_crit").checked,eff:+$("a_eff").value,oth:cv("a_oth")||1}}
+function cShow(){const a={b:cv("a_b"),sp:cv("a_sp"),nat:+$("a_nat").value,rk:cv("a_rk")},B={hb:cv("b_hpb"),hs:cv("b_hsp"),db:cv("b_db"),ds:cv("b_dsp"),nat:+$("b_nat").value,rk:cv("b_rk"),oth:cv("b_oth")||1};
+ const As=cStat(a.b,a.sp,a.nat),A=Math.floor(As*cRk(a.rk)),Ds=cStat(B.db,B.ds,B.nat),D=Math.max(1,Math.floor(Math.floor(Ds*cRk(B.rk))*B.oth)),HP=cStat(B.hb,B.hs,1,true);
+ const L=cDmgs(A,D,cv("a_pw"),cMods()),mn=L[0],mx=L[15],n1=mx?Math.ceil(HP/mx):0,n2=mn?Math.ceil(HP/mn):0;
+ $("cOut").textContent="実数値　攻撃側 "+As+"　受ける側 HP "+HP+"／防御 "+Ds+"\nダメージ "+mn+"〜"+mx+"（"+(mn/HP*100).toFixed(1)+"〜"+(mx/HP*100).toFixed(1)+"%）\n"+(!mx?"ダメージなし":n1===n2?"確定"+n1+"発":"乱数"+n1+"〜"+n2+"発")}
+const cRange=a=>{const o=[];let s0=a[0],p=a[0];for(let i=1;i<=a.length;i++){if(a[i]!==p+1){o.push(s0===p?s0:s0+"〜"+p);s0=a[i]}p=a[i]}return o.join("、")};
+$("cGo").onclick=()=>{const out=$("cInf");out.classList.remove("hid");const m=cMods(),P=cv("a_pw"),mode=$("cMode").value;let txt="";
+ if(mode==="1"){const lo=cv("c_lo"),hi=cv("c_hi");if(hi<=0){out.textContent="「減った体力」の範囲（例：45〜52）を入れてください。";return}
+  const a={b:cv("a_b"),sp:cv("a_sp"),nat:+$("a_nat").value,rk:cv("a_rk")},A=Math.floor(cStat(a.b,a.sp,a.nat)*cRk(a.rk)),hb=cv("b_hpb"),db=cv("b_db"),rkb=cv("b_rk"),oth=cv("b_oth")||1,res=[];
+  [0.9,1,1.1].forEach(nat=>{for(let hs=0;hs<=32;hs++)for(let ds=0;ds<=32;ds++){const HP=cStat(hb,hs,1,true),D=Math.max(1,Math.floor(Math.floor(cStat(db,ds,nat)*cRk(rkb))*oth)),L=cDmgs(A,D,P,m);
+   if(L.some(d=>{const q=d/HP*100;return q>=lo&&q<=hi}))res.push({nat,hs,ds,HP,D,idx:HP*D})}});
+  if(!res.length){out.textContent="条件に合う組み合わせがありません。入力（威力・相性・補正・相手の種族値）を見直してください。";return}
+  const ix=res.map(r=>r.idx),mid=res.slice().sort((x,y)=>x.idx-y.idx)[Math.floor(res.length/2)];
+  txt="合う組み合わせ："+res.length+"通り（全"+(3*33*33)+"通り中）\n耐久指数（HP×防御）："+Math.min(...ix)+"〜"+Math.max(...ix)+"（中央値付近 "+mid.idx+"）\n";
+  [[1.1,"性格↑"],[1,"性格－"],[0.9,"性格↓"]].forEach(([n,t])=>{const k=res.filter(r=>r.nat===n);if(k.length)txt+=t+"："+k.length+"通り　HP能力P "+cRange([...new Set(k.map(r=>r.hs))])+"／防御能力P "+cRange([...new Set(k.map(r=>r.ds))])+"\n"});
+  txt+="※減った体力が狭いほど、絞り込めます。1回ごとの結果をメモしておくと、重ねて絞れます。"}
+ else{const dm=cv("c_dm");if(dm<=0){out.textContent="「受けたダメージ（実数）」を入れてください（自分のHPの減った数）。";return}
+  const ab=cv("a_b"),rka=cv("a_rk"),B={hb:cv("b_hpb"),hs:cv("b_hsp"),db:cv("b_db"),ds:cv("b_dsp"),nat:+$("b_nat").value,rk:cv("b_rk"),oth:cv("b_oth")||1},
+   D=Math.max(1,Math.floor(Math.floor(cStat(B.db,B.ds,B.nat)*cRk(B.rk))*B.oth)),items=[["持ち物なし",1,1],["いのちのたま（ダメージ×1.3）",1,1.3],["こだわり系（攻撃×1.5）",1.5,1],["タイプ強化（×1.2）",1,1.2]];let any=false;
+  items.forEach(([t,sm,om])=>{const g={};[0.9,1,1.1].forEach(nat=>{for(let sp=0;sp<=32;sp++){const A=Math.floor(Math.floor(cStat(ab,sp,nat)*cRk(rka))*sm),L=cDmgs(A,D,P,{stab:m.stab,crit:m.crit,eff:m.eff,oth:m.oth*om});if(L.includes(dm))(g[nat]=g[nat]||[]).push(sp)}});
+   const ks=Object.keys(g);if(ks.length){any=true;txt+="■ "+t+"\n";ks.forEach(k=>{txt+="　"+(k==1.1?"性格↑":k==1?"性格－":"性格↓")+"：攻撃能力P "+cRange(g[k])+"\n"})}});
+  if(!any)txt="条件に合う組み合わせがありません。入力（威力・相性・タイプ一致・急所・自分の能力P）を見直してください。";
+  else txt="受けた "+dm+" ダメージに合う相手の組み合わせ：\n"+txt+"※同じ数字になる組み合わせが複数あるのは普通です。2回目以降のダメージで絞れます。"}
+ out.textContent=txt};
+cBuild();cShow();
+
+/* video */
+{const vv=$("vv");
+ $("vf").onchange=e=>{const f=e.target.files[0];if(!f)return;if(vv.dataset.u)URL.revokeObjectURL(vv.dataset.u);
+  const u=URL.createObjectURL(f);vv.dataset.u=u;vv.src=u;vv.classList.remove("hid");$("vc").classList.remove("hid");$("vmsg").textContent=f.name;
+  vv.onerror=()=>{$("vmsg").textContent="この動画は開けませんでした（形式が対応していない可能性があります）。"}};
+ document.querySelectorAll("#vc [data-d]").forEach(b=>b.onclick=()=>{vv.currentTime=Math.max(0,vv.currentTime+ +b.dataset.d)});
+ $("vr").onchange=()=>{vv.playbackRate=+$("vr").value};
+ $("vshot").onclick=()=>{if(!vv.videoWidth){toast("動画が開けていません");return}
+  const c=document.createElement("canvas"),w=Math.min(960,vv.videoWidth);c.width=w;c.height=Math.round(vv.videoHeight*w/vv.videoWidth);
+  c.getContext("2d").drawImage(vv,0,0,c.width,c.height);
+  const im=document.createElement("img");im.src=c.toDataURL("image/jpeg",.85);im.style.cssText="width:31%;border-radius:6px;cursor:pointer";
+  im.title="タップで拡大／縮小";im.onclick=()=>{im.style.width=im.style.width==="100%"?"31%":"100%"};
+  $("shots").appendChild(im);toast("保存しました（このページを閉じるまで残ります）")}}
+tab("dex");
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
